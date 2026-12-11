@@ -20,8 +20,9 @@ WEDDING = {
             "date_text": "Friday, 1 January 2027",
             "iso": "2027-01-01T19:00:00+05:00",
             "events": [("Starts at", "07:00 PM")],
-            "venue": "Venue to be announced",
-            "address": "",                       # put the address here and the Maps button appears
+            "venue": "Zainab Marquee",
+            "address": "Gujranwala",
+            "maps": "https://maps.app.goo.gl/xnxSEjXmQy75Yjp6A?g_st=ic",
         },
         {
             "key": "wedding", "emoji": "💍", "title": "Wedding", "tag": "Wedding Ceremony",
@@ -51,8 +52,9 @@ def card():
     w["functions"] = []
     for f in WEDDING["functions"]:
         f = dict(f)
-        f["maps"] = ("https://www.google.com/maps/search/?api=1&query=" +
-                     urllib.parse.quote(f"{f['venue']} {f['address']}")) if f["address"] else ""
+        if not f.get("maps"):
+            f["maps"] = ("https://www.google.com/maps/search/?api=1&query=" +
+                         urllib.parse.quote(f"{f['venue']} {f['address']}")) if f["address"] else ""
         w["functions"].append(f)
     title = f"{guest}, you are invited 💌" if guest else "You are invited 💌"
     desc = f"{w['bride']} & {w['groom']} · Mehndi & Wedding · " + " / ".join(f["date_text"] for f in w["functions"])
