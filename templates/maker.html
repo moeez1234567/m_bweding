@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send invitations</title><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,sans-serif;background:#3a0d1a;color:#f7edda;padding:22px 16px 60px}
+main{max-width:620px;margin:auto}h1{font:600 2rem Georgia,serif;color:#f3dca0;text-align:center}
+.sub{text-align:center;opacity:.75;margin:6px 0 20px}
+.box{border:1px solid rgba(217,176,104,.4);border-radius:14px;padding:16px;margin-bottom:16px;background:rgba(255,255,255,.04)}
+label{display:block;font-size:.85rem;margin:8px 0 4px}input{width:100%;padding:12px;border-radius:9px;border:1px solid rgba(217,176,104,.45);background:rgba(0,0,0,.3);color:#f7edda;font:inherit}
+button{cursor:pointer;border:0;border-radius:999px;padding:12px 20px;font:600 1rem system-ui;background:linear-gradient(135deg,#f3dca0,#d9b068);color:#2b0a14}
+.wa{background:#25d366;color:#052e16}.ghost{background:none;color:#f3dca0;border:1px solid #d9b068}
+.g{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(217,176,104,.2);flex-wrap:wrap}
+.g b{flex:1 1 120px}.g small{opacity:.65;display:block}.g button{padding:8px 14px;font-size:.85rem}
+.ok{color:#8fe3a7;font-size:.8rem}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+</style></head><body><main>
+<h1>{{ W.bride }} &amp; {{ W.groom }}</h1><p class="sub">Add a guest once, press Send. Wedding details are already saved.</p>
+<div class="box"><div class="row"><div><label for="n">Guest name</label><input id="n" placeholder="Usman Bhai"></div>
+<div><label for="p">WhatsApp number</label><input id="p" inputmode="tel" placeholder="0300 1234567"></div></div>
+<p style="margin-top:12px"><button id="add">Add guest</button> <button class="ghost" id="pv">Preview</button></p></div>
+<div class="box"><b id="cnt">Guests</b><div id="list"></div></div></main>
+<script>
+const $=id=>document.getElementById(id),K='guests.v1',BASE=location.origin;
+const W={bride:{{ W.bride|tojson }},groom:{{ W.groom|tojson }},host:{{ W.host|tojson }},F:{{ W.functions|tojson }}};
+let G=[];try{G=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(G))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='92'+d.slice(1);else if(d.length==10&&d[0]=='3')d='92'+d;return d};
+const link=n=>BASE+'/c?g='+encodeURIComponent(n);
+const msg=n=>`Assalam-o-Alaikum ${n}! 💌\n${W.host} cordially invite you to the functions of ${W.bride} & ${W.groom}\n\n`+W.F.map(f=>`${f.emoji} ${f.title}: ${f.date_text}, ${f.events[0][1]}\n📍 ${f.venue}`).join('\n\n')+`\n\nOpen your personal invitation:\n${link(n)}`;
+function draw(){$('cnt').textContent='Guests ('+G.length+')';$('list').innerHTML=G.map((g,i)=>`<div class="g"><b>${esc(g.n)}<small>${esc(g.p||'no number')}${g.sent?' · <span class="ok">✓ sent</span>':''}</small></b>
+<button class="wa" data-s="${i}">Send</button><button class="ghost" data-c="${i}">Copy link</button><button class="ghost" data-d="${i}">✕</button></div>`).join('')}
+$('add').onclick=()=>{const n=$('n').value.trim();if(!n){$('n').focus();return}G.unshift({n,p:$('p').value.trim()});$('n').value='';$('p').value='';save();draw()};
+$('pv').onclick=()=>{const n=$('n').value.trim()||'Guest';window.open(link(n),'_blank')};
+$('list').onclick=async e=>{const t=e.target.dataset;if(!t)return;
+ if(t.s!==undefined){const g=G[t.s],p=num(g.p);window.open((p?'https://wa.me/'+p:'https://wa.me/')+'?text='+encodeURIComponent(msg(g.n)),'_blank');g.sent=true;save();draw()}
+ if(t.c!==undefined){try{await navigator.clipboard.writeText(link(G[t.c].n))}catch(x){prompt('Copy:',link(G[t.c].n))}}
+ if(t.d!==undefined&&confirm('Remove this guest?')){G.splice(t.d,1);save();draw()}};
+draw();
+</script></body></html>
